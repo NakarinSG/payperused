@@ -1360,6 +1360,7 @@ function openExpenseModal(id = null) {
   formPhoto = { data: id ? billPhotoOf(id) || null : null, changed: false };
   renderFormPhoto();
   onParticipantsChanged();
+  document.getElementById('expense-sheet').scrollTop = 0;
   document.getElementById('expense-modal').classList.add('open');
   // เดสก์ท็อปโฟกัสช่องชื่อให้เลย (มือถือไม่ทำ เพราะคีย์บอร์ดเด้งทับ sheet ตอนกำลังเลื่อนขึ้น)
   if (!id && matchMedia('(pointer: fine)').matches) document.getElementById('exp-name').focus();
@@ -1672,7 +1673,9 @@ let detailExpenseId = null;
 function openExpenseDetail(id) {
   detailExpenseId = id;
   renderExpenseDetail();
-  if (detailExpenseId) document.getElementById('detail-modal').classList.add('open');
+  if (!detailExpenseId) return;
+  document.getElementById('detail-sheet').scrollTop = 0;
+  document.getElementById('detail-modal').classList.add('open');
 }
 function closeExpenseDetail() {
   document.getElementById('detail-modal').classList.remove('open');
