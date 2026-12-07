@@ -172,11 +172,18 @@
   .split-preview.empty-hint { background: var(--surface2); border-color: var(--border); color: var(--muted); font-size: 13px; }
   .split-preview b { color: var(--accent2); }
   .split-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-  .item-row { padding: 8px 0; border-bottom: 1px solid var(--surface2); }
-  .item-row:last-child { border-bottom: none; }
-  .item-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
-  .item-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .item-eaters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  /* แบ่งตามรายการ (ใครกินอะไร) */
+  .modal-col-side { margin-top: 12px; }
+  .items-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .items-title span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+  .item-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; margin-bottom: 8px; }
+  .item-fields { display: grid; grid-template-columns: minmax(0, 1fr) 104px 40px; gap: 6px; align-items: center; }
+  .item-fields input { padding: 9px 10px; background: var(--surface); }
+  .item-fields .icon-btn { width: 40px; height: 40px; }
+  .item-eaters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .item-eaters .mini-chip { min-height: 36px; padding: 4px 12px; font-size: 13px; }
+  .items-sum { font-size: 12.5px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+  .items-sum b { color: var(--text); }
   .mini-chip {
     min-height: 32px; padding: 4px 11px; border-radius: 16px; font: inherit; font-size: 12.5px; cursor: pointer;
     background: var(--surface2); border: 1px solid var(--border); color: var(--muted); touch-action: manipulation;
@@ -184,18 +191,69 @@
   .mini-chip.on { border-color: var(--accent); background: rgba(99,102,241,.15); color: var(--text); }
 
   [hidden] { display: none !important; }
-  .scan-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
-  .scan-row .btn { flex-shrink: 0; }
-  .scan-usage { font-size: 12px; color: var(--muted); }
-  .scan-usage.low { color: var(--text); font-weight: 600; }
-  .scan-usage.out { color: var(--red); font-weight: 600; }
-  .scan-info {
-    margin: 4px 0 6px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.6;
-    background: rgba(99,102,241,.1); border: 1px solid rgba(99,102,241,.28);
+  /* รูปบิล */
+  .photo-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+  .photo-thumb {
+    width: 56px; height: 56px; flex-shrink: 0; padding: 0; overflow: hidden; cursor: zoom-in;
+    border-radius: 10px; border: 1px solid var(--border); background: var(--surface2);
   }
-  .scan-info.warn { background: rgba(245,158,11,.12); border-color: rgba(245,158,11,.45); }
-  .spin { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-label { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; }
+  .photo-label span { display: block; font-size: 12px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+
+  /* แถวรายการ: แตะเพื่อเปิดรายละเอียด */
+  .expense-open {
+    flex: 1; min-width: 0; display: block; padding: 0; text-align: left; cursor: pointer;
+    background: none; border: none; font: inherit; color: inherit;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  }
+  .expense-open .expense-name, .expense-open .expense-meta { display: block; }
+  .expense-open:hover .expense-name { color: var(--accent2); }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .tag { font-size: 11.5px; padding: 2px 8px; border-radius: 10px; background: rgba(99,102,241,.14); color: var(--accent2); white-space: nowrap; }
+  .res-open { display: block; width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  .res-open:hover { border-color: var(--accent2); }
+  .res-open .res-payer { display: block; }
+
+  /* รายละเอียดรายการ */
+  .detail-amount { font-size: 28px; font-weight: 800; color: var(--accent2); letter-spacing: -.02em; margin: 2px 0 4px; }
+  .detail-photo {
+    display: flex; justify-content: center; width: 100%; margin-bottom: 8px; padding: 8px; cursor: zoom-in;
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 12px;
+  }
+  .detail-photo img { display: block; max-width: 100%; max-height: 230px; border-radius: 8px; }
+  .person-shares { margin-bottom: 14px; }
+  .person-share { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--surface2); }
+  .person-share:last-child { border-bottom: none; }
+  .ps-main { min-width: 0; }
+  .ps-name { font-weight: 700; font-size: 14.5px; }
+  .ps-items { font-size: 12.5px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+  .ps-items .frac { color: var(--accent2); }
+  .ps-amt { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .d-item { padding: 8px 0; border-bottom: 1px solid var(--surface2); }
+  .d-item-top { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .d-item-top span { min-width: 0; overflow-wrap: anywhere; }
+  .d-item-eaters { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .d-item-eaters .mini-chip { min-height: 0; padding: 2px 9px; font-size: 12px; cursor: default; }
+  .d-total { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--muted); padding-top: 6px; }
+  .d-total.grand { color: var(--text); font-weight: 800; font-size: 15px; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 16px; }
+
+  /* ดูรูปเต็มจอ */
+  .photo-viewer { position: fixed; inset: 0; z-index: 80; display: none; overflow: auto; overscroll-behavior: contain; background: rgba(2,6,23,.94); }
+  .photo-viewer.open { display: flex; }
+  .photo-viewer img { display: block; margin: auto; max-width: 100%; max-height: 100%; cursor: zoom-in; }
+  .photo-viewer.zoom img { max-width: none; max-height: none; cursor: zoom-out; }
+  .pv-close {
+    position: fixed; top: calc(12px + env(safe-area-inset-top, 0px)); right: 12px;
+    width: 44px; height: 44px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    background: rgba(15,23,42,.75); color: #fff; border: 1px solid rgba(255,255,255,.25);
+  }
+  .pv-hint {
+    position: fixed; left: 50%; bottom: calc(14px + var(--safe-bottom)); transform: translateX(-50%);
+    font-size: 12px; color: rgba(255,255,255,.8); background: rgba(15,23,42,.65);
+    padding: 5px 12px; border-radius: 12px; pointer-events: none; white-space: nowrap;
+  }
   .check-item span { font-size: 14px; }
 
   .weight-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
@@ -371,10 +429,6 @@
   .pp-edit { margin-bottom: 12px; }
   .pp-edit .add-row { margin-top: 4px; }
   .pp-hint { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
-  .slip-check { margin: -4px 0 12px; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
-  .slip-check.ok { background: rgba(34,197,94,.12); border: 1px solid rgba(34,197,94,.4); }
-  .slip-check.bad { background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); }
-  .slip-check.busy { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); }
   .share-row { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; margin-bottom: 14px; }
   .share-row .btn { white-space: nowrap; padding-left: 10px; padding-right: 10px; }
   .btn-line { background: #06c755; color: #fff; }
@@ -493,6 +547,16 @@
   .swipe-wrap.open .swipe-content { transform: translateX(-128px); }
   .swipe-hint { font-size: 11.5px; color: var(--muted); text-align: center; margin: 4px 0 0; }
 
+  /* ─── มือถือ: ปุ่มบันทึกติดขอบล่างของ sheet (รายการยาวไม่ต้องเลื่อนหาปุ่ม) ─── */
+  @media (max-width: 767px) {
+    .modal-actions.sticky {
+      position: sticky; bottom: calc(-20px - var(--safe-bottom)); z-index: 2;
+      margin: 12px -16px calc(-20px - var(--safe-bottom));
+      padding: 10px 16px calc(12px + var(--safe-bottom));
+      background: var(--surface); border-top: 1px solid var(--border);
+    }
+  }
+
   /* ─── Tablet: nav ย้ายขึ้นบน, เนื้อหา 2 คอลัมน์ ─────────────────────────── */
   @media (min-width: 768px) {
     body {
@@ -587,6 +651,14 @@
     .page.active { max-width: 1180px; }
   }
 
+  /* ─── PC: แบ่งตามรายการ / รายละเอียดที่มีรูป → หน้าต่างกว้าง 2 คอลัมน์ ───── */
+  @media (min-width: 900px) {
+    .form-modal.wide { max-width: 960px; }
+    .form-modal.wide .modal-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+    .form-modal.wide .modal-col-side { margin-top: 0; padding-left: 24px; border-left: 1px solid var(--border); }
+    .form-modal.wide .detail-photo img { max-height: 62vh; }
+  }
+
   /* ─── Wide desktop: 3 คอลัมน์ ─────────────────────────────────────────── */
   @media (min-width: 1400px) {
     .grid-2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -650,53 +722,71 @@
 
 <!-- Expense Modal -->
 <div class="form-modal-backdrop" id="expense-modal">
-  <div class="form-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="form-modal" id="expense-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-handle"></div>
     <div class="modal-title" id="modal-title">เพิ่มรายการค่าใช้จ่าย</div>
-    <div class="scan-row" id="exp-scan-row" hidden>
-      <button type="button" class="btn btn-ghost btn-sm" id="exp-scan-btn" onclick="startBillScan()">📷 สแกนบิล / สลิป</button>
-      <span class="scan-usage" id="exp-scan-usage" aria-live="polite"></span>
-    </div>
-    <div class="scan-info" id="exp-scan-info" hidden></div>
-    <input type="file" id="bill-file-input" accept="image/*" hidden onchange="handleBillScan(event)">
-    <label for="exp-name">ชื่อรายการ</label>
-    <input type="text" id="exp-name" placeholder="เช่น อาหารเย็น, น้ำมัน" autocomplete="off" enterkeyhint="next" maxlength="60">
-    <label for="exp-amount">ราคารวม (บาท)</label>
-    <input type="number" id="exp-amount" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done">
-    <label for="exp-payer">ใครออกเงินก่อน</label>
-    <select id="exp-payer"></select>
-    <div class="label-row">
-      <label>ใครร่วมหารบ้าง</label>
-      <button type="button" class="link-btn" id="exp-all-btn" onclick="toggleAllParticipants()"></button>
-    </div>
-    <div class="check-grid" id="exp-participants" role="group" aria-label="คนที่ร่วมหาร"></div>
-    <div id="exp-items" hidden>
-      <div class="toggle-row">
-        <span class="toggle-label">🧾 แบ่งตามรายการในบิล (ใครกินอะไร)</span>
-        <label class="toggle">
-          <input type="checkbox" id="items-toggle" onchange="toggleItemSplit()">
-          <span class="slider"></span>
-        </label>
+    <div class="modal-cols">
+      <div class="modal-col-main">
+        <label for="exp-name">ชื่อรายการ</label>
+        <input type="text" id="exp-name" placeholder="เช่น อาหารเย็น, น้ำมัน" autocomplete="off" enterkeyhint="next" maxlength="60">
+        <label for="exp-amount">ราคารวม (บาท)</label>
+        <input type="number" id="exp-amount" placeholder="0" min="0" step="0.01" inputmode="decimal" enterkeyhint="done">
+        <label for="exp-payer">ใครออกเงินก่อน</label>
+        <select id="exp-payer"></select>
+        <div class="label-row">
+          <label>ใครร่วมหารบ้าง</label>
+          <button type="button" class="link-btn" id="exp-all-btn" onclick="toggleAllParticipants()"></button>
+        </div>
+        <div class="check-grid" id="exp-participants" role="group" aria-label="คนที่ร่วมหาร"></div>
+        <div class="toggle-row">
+          <span class="toggle-label">🧾 แบ่งตามรายการ (ใครกินอะไร)</span>
+          <label class="toggle">
+            <input type="checkbox" id="items-toggle" onchange="toggleItemSplit()" aria-label="แบ่งตามรายการ ใครกินอะไร">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div class="toggle-row" id="weight-row">
+          <span class="toggle-label">หารไม่เท่ากัน (ตั้งน้ำหนัก)</span>
+          <label class="toggle">
+            <input type="checkbox" id="weight-toggle" onchange="toggleWeights()" aria-label="หารไม่เท่ากัน ตั้งน้ำหนัก">
+            <span class="slider"></span>
+          </label>
+        </div>
+        <div id="weight-section" style="display:none">
+          <label style="margin-top:10px">น้ำหนักการหาร</label>
+          <div class="weight-grid" id="exp-weights"></div>
+        </div>
+        <div class="photo-row" id="exp-photo"></div>
+        <input type="file" id="bill-photo-input" accept="image/*" hidden onchange="handleBillPhoto(event)">
       </div>
-      <div id="exp-items-list"></div>
-    </div>
-    <div class="toggle-row" id="weight-row">
-      <span class="toggle-label">หารไม่เท่ากัน (ตั้งน้ำหนัก)</span>
-      <label class="toggle">
-        <input type="checkbox" id="weight-toggle" onchange="toggleWeights()">
-        <span class="slider"></span>
-      </label>
-    </div>
-    <div id="weight-section" style="display:none">
-      <label style="margin-top:10px">น้ำหนักการหาร</label>
-      <div class="weight-grid" id="exp-weights"></div>
+      <div class="modal-col-side" id="exp-items" hidden>
+        <div class="items-title">🧾 รายการในบิล<span>แตะชื่อเพื่อเลือกว่าใครกินรายการนั้น (ไม่เลือก = ทุกคนที่ร่วมหาร)</span></div>
+        <div id="exp-items-list"></div>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="addItem()" style="width:100%">＋ เพิ่มรายการ</button>
+        <div class="items-sum" id="exp-items-sum" aria-live="polite"></div>
+      </div>
     </div>
     <div class="split-preview" id="exp-preview" aria-live="polite"></div>
-    <div style="display:flex;gap:8px;margin-top:16px">
+    <div class="modal-actions sticky">
       <button class="btn btn-ghost" onclick="closeExpenseModal()" style="flex:1">ยกเลิก</button>
       <button class="btn btn-primary" onclick="saveExpense()" style="flex:2">บันทึก</button>
     </div>
   </div>
+</div>
+
+<!-- Expense Detail: ใครกินอะไร + รูปบิล -->
+<div class="form-modal-backdrop" id="detail-modal">
+  <div class="form-modal" id="detail-sheet" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-handle"></div>
+    <div id="detail-body"></div>
+  </div>
+</div>
+
+<!-- ดูรูปบิลเต็มจอ -->
+<div class="photo-viewer" id="photo-viewer" role="dialog" aria-modal="true" aria-label="รูปบิล" onclick="onPhotoViewerClick(event)">
+  <img id="photo-viewer-img" alt="รูปบิล">
+  <button type="button" class="pv-close" onclick="closePhotoViewer()" aria-label="ปิดรูป">✕</button>
+  <div class="pv-hint">แตะรูปเพื่อซูม · แตะพื้นที่ว่างเพื่อปิด</div>
 </div>
 
 <!-- Identity Modal -->
@@ -768,14 +858,10 @@ firebase.initializeApp({
 const db = firebase.database();
 
 // ─── State ────────────────────────────────────────────────────────────────────
-let state = { members: [], expenses: [], qrcodes: {}, promptpay: {}, settled: {}, slips: {}, slipChecks: {}, tripName: '' };
+let state = normalizeState({});
 let editingExpenseId = null;
 
 const SESSION_TTL_MS = 15 * 24 * 60 * 60 * 1000; // 15 วัน
-
-// URL ของ Cloudflare Worker ที่ถือ Gemini API key และคุมโควตา (ดู worker/README.md) — ว่างไว้ = ซ่อนปุ่มสแกนบิล
-// ห้ามใส่ API key ในไฟล์นี้: repo เป็น public และ GitHub Pages เสิร์ฟทุกไฟล์
-const SCAN_API_URL = 'https://payperused-scan.nakarin-guy.workers.dev';
 
 // ─── Session ──────────────────────────────────────────────────────────────────
 let sessionId = null, isSharedSession = false;
@@ -829,23 +915,22 @@ document.querySelectorAll('.nav-item').forEach(t => {
 
 // ─── Storage ──────────────────────────────────────────────────────────────────
 function loadLocalState() {
-  const s = localStorage.getItem('payperused');
-  state = s ? JSON.parse(s) : { members: [], expenses: [], qrcodes: {}, promptpay: {}, settled: {}, slips: {}, slipChecks: {}, tripName: '' };
-  if (!state.qrcodes) state.qrcodes = {};
-  if (!state.promptpay) state.promptpay = {};
-  if (!state.slipChecks) state.slipChecks = {};
-  if (!state.settled) state.settled = {};
-  if (!state.slips) state.slips = {};
-  if (state.tripName == null) state.tripName = '';
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('payperused')); } catch (e) { /* ข้อมูลเสีย → เริ่มใหม่ */ }
+  state = normalizeState(saved || {});
 }
 
 function persistLocal() {
-  localStorage.setItem('payperused', JSON.stringify(state));
+  try { localStorage.setItem('payperused', JSON.stringify(state)); }
+  catch (e) { toast('พื้นที่ในเครื่องเต็ม บันทึกไม่ได้ ลบรูปบิลบางรูป หรือสร้าง Session แชร์'); }
 }
 
+// รูปบิลไม่อยู่ในการบันทึกปกติ: เขียนแยกทีละรูปด้วย setBillPhoto()
+// ไม่งั้นทุกครั้งที่ใครกดอะไร ทุกเครื่องในกลุ่มต้องส่ง/รับรูปทั้งหมดซ้ำ
 function saveState() {
   if (isSharedSession && !isSyncingFromRemote) {
-    sessionRef.set(state);
+    const { billPhotos, ...rest } = state;
+    sessionRef.update(rest);
     touchSessionMeta();
   } else if (!isSharedSession) {
     persistLocal();
@@ -861,10 +946,22 @@ function normalizeState(data) {
     promptpay: data.promptpay || {},
     settled: data.settled || {},
     slips: data.slips || {},
-    slipChecks: data.slipChecks || {},
+    billPhotos: data.billPhotos || {},
     tripName: data.tripName || ''
   };
 }
+
+function setBillPhoto(id, dataUrl) {
+  if (dataUrl) state.billPhotos[id] = dataUrl; else delete state.billPhotos[id];
+  if (isSharedSession) {
+    const ref = sessionRef.child('billPhotos/' + id);
+    (dataUrl ? ref.set(dataUrl) : ref.remove()).catch(() => toast('บันทึกรูปบิลไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่'));
+    touchSessionMeta();
+  } else {
+    persistLocal();
+  }
+}
+function billPhotoOf(id) { return safeImg(state.billPhotos && state.billPhotos[id]); }
 
 // ─── Session TTL / Cleanup ────────────────────────────────────────────────────
 function touchSessionMeta() {
@@ -956,7 +1053,7 @@ function renderQRModalContent(name) {
     imgEl.innerHTML = promptPayQrHtml(pp, null, `PromptPay ${name}`)
       + `<div class="pp-meta">พร้อมเพย์ <b>${escHtml(PromptPay.mask(pp))}</b><br>ตอนโอน QR ในหน้าสรุปจะใส่ยอดให้อัตโนมัติ</div>`;
   } else if (qr) {
-    imgEl.innerHTML = `<div class="qr-img-wrap"><img src="${qr}" alt="QR ${escHtml(name)}"></div>`;
+    imgEl.innerHTML = `<div class="qr-img-wrap"><img src="${safeImg(qr)}" alt="QR ${escHtml(name)}"></div>`;
   } else {
     imgEl.innerHTML = `<div class="qr-empty">📱<br><br>ยังไม่มีช่องทางรับเงิน<br><span style="font-size:12px">${canEdit ? 'ใส่เบอร์พร้อมเพย์ด้านล่าง' : `ให้ ${escHtml(name)} ใส่เบอร์พร้อมเพย์เอง`}</span></div>`;
   }
@@ -1055,7 +1152,7 @@ function deleteQR(name) {
   } });
 }
 
-async function compressImage(file, MAX = 700) {
+async function compressImage(file, MAX = 700, quality = 0.88) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -1071,7 +1168,7 @@ async function compressImage(file, MAX = 700) {
         const canvas = document.createElement('canvas');
         canvas.width = w; canvas.height = h;
         canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.88));
+        resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.src = e.target.result;
     };
@@ -1259,125 +1356,53 @@ function openExpenseModal(id = null) {
     participantEls().forEach(el => setParticipant(el, true));
   }
   const editing = id && state.expenses.find(e => e.id === id);
-  setItemSplit(editing && editing.items, true);
+  setItemSplit(editing && editing.items);
+  formPhoto = { data: id ? billPhotoOf(id) || null : null, changed: false };
+  renderFormPhoto();
   onParticipantsChanged();
-  initScanUi();
   document.getElementById('expense-modal').classList.add('open');
   // เดสก์ท็อปโฟกัสช่องชื่อให้เลย (มือถือไม่ทำ เพราะคีย์บอร์ดเด้งทับ sheet ตอนกำลังเลื่อนขึ้น)
   if (!id && matchMedia('(pointer: fine)').matches) document.getElementById('exp-name').focus();
 }
 function closeExpenseModal() { document.getElementById('expense-modal').classList.remove('open'); editingExpenseId = null; }
 
-// ─── สแกนบิล / สลิป (Gemini ผ่าน Cloudflare Worker) ───────────────────────────
-// โควตาจริงนับที่ Worker (ต่อนาที / ต่อวัน / ต่อ IP) หน้าเว็บแค่แสดงผลและปิดปุ่มเมื่อต้องรอ
-let scanBusy = false, scanUsage = null, scanBlockedUntil = 0, scanUnblockTimer = null;
-const SCAN_KIND = { receipt: 'ใบเสร็จ', transfer_slip: 'สลิปโอน', bill: 'บิล', other: 'เอกสาร' };
-const SCAN_FAIL = {
-  not_document: 'รูปนี้ไม่น่าใช่บิลหรือสลิป ลองถ่ายใหม่ให้เห็นยอดชัดๆ',
-  no_total: 'อ่านยอดเงินไม่ออก ลองถ่ายให้ชัดขึ้น หรือกรอกเอง',
-};
+// ─── รูปบิลในฟอร์ม: เปลี่ยนจริงตอนกดบันทึกเท่านั้น (กดยกเลิก = รูปเดิมไม่หาย) ───
+let formPhoto = { data: null, changed: false };
 
-function initScanUi() {
-  document.getElementById('exp-scan-row').hidden = !SCAN_API_URL;
-  document.getElementById('exp-scan-info').hidden = true;
-  if (!SCAN_API_URL) return;
-  renderScanUi();
-  fetch(SCAN_API_URL + '/usage').then(r => (r.ok ? r.json() : null)).then(d => { if (d) applyScanUsage(d.usage); }).catch(() => {});
+function renderFormPhoto() {
+  const el = document.getElementById('exp-photo');
+  el.innerHTML = formPhoto.data
+    ? `<button type="button" class="photo-thumb" onclick="openPhotoViewer(formPhoto.data)" aria-label="ดูรูปบิลเต็มจอ"><img src="${formPhoto.data}" alt=""></button>
+       <div class="photo-label">📷 รูปบิล<span>แตะรูปเพื่อดูเต็มจอ</span></div>
+       <button type="button" class="btn btn-ghost btn-sm" onclick="pickBillPhoto()">เปลี่ยน</button>
+       <button type="button" class="icon-btn danger" onclick="clearBillPhoto()" aria-label="ลบรูปบิล">🗑</button>`
+    : `<button type="button" class="btn btn-ghost btn-sm" onclick="pickBillPhoto()" style="width:100%">📷 แนบรูปบิล (ไม่บังคับ)</button>`;
 }
-
-function applyScanUsage(usage) {
-  if (!usage || !usage.day) return;
-  scanUsage = usage;
-  let wait = usage.cooldown || 0;
-  if (usage.day.used >= usage.day.limit) wait = Math.max(wait, usage.day.resetIn);
-  if (wait) blockScan(wait); else renderScanUi();
-}
-
-function blockScan(seconds) {
-  scanBlockedUntil = Math.max(scanBlockedUntil, Date.now() + seconds * 1000);
-  clearTimeout(scanUnblockTimer);
-  scanUnblockTimer = setTimeout(renderScanUi, scanBlockedUntil - Date.now() + 250);
-  renderScanUi();
-}
-
-function renderScanUi() {
-  const btn = document.getElementById('exp-scan-btn');
-  const usageEl = document.getElementById('exp-scan-usage');
-  const wait = Math.ceil((scanBlockedUntil - Date.now()) / 1000);
-  btn.disabled = scanBusy || wait > 0;
-  btn.innerHTML = scanBusy ? '<span class="spin"></span> AI กำลังอ่าน…' : '📷 สแกนบิล / สลิป';
-  if (wait > 120) {
-    usageEl.className = 'scan-usage out';
-    usageEl.textContent = `โควตาวันนี้หมดแล้ว · ใช้ได้อีกครั้ง ${new Date(scanBlockedUntil).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.`;
-  } else if (wait > 0) {
-    usageEl.className = 'scan-usage low';
-    usageEl.textContent = `ใช้ถี่เกินไป รอประมาณ ${wait} วินาที`;
-  } else if (scanUsage) {
-    const { used, limit } = scanUsage.day;
-    usageEl.className = 'scan-usage' + (limit - used <= limit * 0.2 ? ' low' : '');
-    usageEl.textContent = `AI วันนี้ ${used}/${limit} ครั้ง`;
-  } else {
-    usageEl.textContent = '';
-  }
-}
-
-function startBillScan() { if (!scanBusy) document.getElementById('bill-file-input').click(); }
-
-async function handleBillScan(event) {
+function pickBillPhoto() { document.getElementById('bill-photo-input').click(); }
+async function handleBillPhoto(event) {
   const file = event.target.files && event.target.files[0];
   event.target.value = '';
-  if (!file || scanBusy) return;
-  scanBusy = true; renderScanUi();
+  if (!file) return;
+  if (file.size > 15 * 1024 * 1024) { toast('ไฟล์ใหญ่เกินไป (สูงสุด 15MB)'); return; }
   try {
-    const dataUrl = await compressImage(file, 1600);
-    const res = await fetch(SCAN_API_URL + '/scan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: dataUrl.split(',')[1], mimeType: 'image/jpeg' }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data.usage) applyScanUsage(data.usage);
-    if (res.status === 429) {
-      blockScan(data.retryAfter || 60);
-      toast(data.reason === 'day' ? 'ใช้ AI ครบโควตาวันนี้แล้ว' : data.reason === 'ip' ? 'เครื่องนี้สแกนครบโควตาวันนี้แล้ว' : `ใช้ AI ถี่เกินไป รอ ${data.retryAfter || 60} วินาที`);
-    } else if (!res.ok) {
-      toast('สแกนไม่สำเร็จ ลองใหม่อีกครั้ง');
-    } else if (!data.ok) {
-      toast(SCAN_FAIL[data.result && data.result.reason] || 'อ่านบิลไม่สำเร็จ');
-    } else {
-      fillFromScan(data.result);
-    }
+    // 1600px พอให้อ่านตัวหนังสือในบิลได้ ไฟล์ราว 150–300KB
+    formPhoto = { data: await compressImage(file, 1600, 0.72), changed: true };
+    renderFormPhoto();
   } catch (e) {
-    toast('สแกนไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
-  } finally {
-    scanBusy = false; renderScanUi();
+    toast('เปิดรูปนี้ไม่ได้ ลองรูปอื่น');
   }
 }
-
-// AI แค่กรอกให้ — ผู้ใช้ยังต้องตรวจและกดบันทึกเอง
-function fillFromScan(r) {
-  const name = document.getElementById('exp-name'), amount = document.getElementById('exp-amount');
-  name.value = r.title;
-  amount.value = r.total;
-  [name, amount].forEach(f => f.classList.remove('invalid'));
-  setItemSplit(r.items, false);
-  const low = r.confidence < 0.7;
-  const date = r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
-  const info = document.getElementById('exp-scan-info');
-  info.className = 'scan-info' + (low ? ' warn' : '');
-  info.innerHTML = `🤖 อ่านจาก${SCAN_KIND[r.kind] || 'เอกสาร'}: <b>${escHtml(r.merchant || r.title)}</b> · ฿${r.total.toLocaleString('th-TH', { maximumFractionDigits: 2 })}${date ? ' · ' + date : ''}<br>`
-    + (low ? '⚠️ AI ไม่ค่อยมั่นใจ ตรวจยอดอีกครั้งก่อนบันทึก' : 'ตรวจชื่อกับยอด แล้วเลือกคนหารได้เลย');
-  info.hidden = false;
-}
+function clearBillPhoto() { formPhoto = { data: null, changed: true }; renderFormPhoto(); }
 document.getElementById('expense-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeExpenseModal(); });
 document.getElementById('identity-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeIdentityModal(); });
 document.getElementById('qr-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeQRModal(); });
 document.getElementById('pay-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closePayModal(); });
 document.getElementById('confirm-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeConfirm(false); });
+document.getElementById('detail-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeExpenseDetail(); });
 // Esc ปิดหน้าต่างที่อยู่บนสุด (confirm อยู่บนสุดเสมอ)
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
-  const closers = { 'confirm-modal': () => closeConfirm(false), 'pay-modal': closePayModal, 'qr-modal': closeQRModal, 'identity-modal': closeIdentityModal, 'expense-modal': closeExpenseModal };
+  const closers = { 'photo-viewer': closePhotoViewer, 'confirm-modal': () => closeConfirm(false), 'pay-modal': closePayModal, 'qr-modal': closeQRModal, 'identity-modal': closeIdentityModal, 'expense-modal': closeExpenseModal, 'detail-modal': closeExpenseDetail };
   const open = Object.keys(closers).find(id => document.getElementById(id).classList.contains('open'));
   if (open) closers[open]();
 });
@@ -1393,25 +1418,40 @@ function onParticipantsChanged() {
   if (document.getElementById('weight-toggle').checked) updateWeightInputs();
   const all = participantEls().every(el => el.classList.contains('selected'));
   document.getElementById('exp-all-btn').textContent = all ? 'ล้างการเลือก' : 'เลือกทุกคน';
-  if (itemSplit && itemSplit.on) renderItemSplit(); else updateSplitPreview();
+  if (itemSplit.on) renderItemSplit(); else updateSplitPreview();
 }
 
-// ─── แบ่งตามรายการในบิล ───────────────────────────────────────────────────────
-// itemSplit = { on, items: [{ name, qty, price, eaters }] } — eaters ว่าง = ทุกคนที่ร่วมหาร
+// ─── แบ่งตามรายการ (ใครกินอะไร) ──────────────────────────────────────────────
+// itemSplit = { on, items: [{ name, price, eaters }] } — eaters ว่าง = ทุกคนที่ร่วมหาร
 // ตอนบันทึก ยอดของแต่ละคนถูกเก็บเป็น weights (โครงสร้างเดิม) หน้าสรุปจึงคำนวณได้โดยไม่ต้องแก้
-let itemSplit = null;
+// และเก็บ items ไว้เปิดดูย้อนหลังว่าใครกินอะไร
+let itemSplit = { on: false, items: [] };
+const newItem = () => ({ name: '', price: 0, eaters: [] });
 
-function setItemSplit(items, on) {
-  itemSplit = items && items.length >= 2
-    ? { on: !!on, items: items.map(it => ({ name: it.name, qty: it.qty || 1, price: +it.price, eaters: (it.eaters || []).slice() })) }
-    : null;
-  document.getElementById('items-toggle').checked = !!(itemSplit && itemSplit.on);
+function setItemSplit(items) {
+  const list = (items || []).map(it => ({ name: it.name || '', price: +it.price || 0, eaters: (it.eaters || []).slice() }));
+  itemSplit = { on: list.length > 0, items: list };
+  document.getElementById('items-toggle').checked = itemSplit.on;
   renderItemSplit();
 }
 
 function toggleItemSplit() {
-  if (!itemSplit) return;
   itemSplit.on = document.getElementById('items-toggle').checked;
+  if (itemSplit.on && !itemSplit.items.length) itemSplit.items = [newItem(), newItem()];
+  renderItemSplit();
+  if (itemSplit.on && matchMedia('(pointer: fine)').matches) document.querySelector('#exp-items-list .item-name')?.focus();
+}
+
+function addItem() {
+  itemSplit.items.push(newItem());
+  renderItemSplit();
+  const names = document.querySelectorAll('#exp-items-list .item-name');
+  names[names.length - 1]?.focus();
+}
+
+function removeItem(i) {
+  itemSplit.items.splice(i, 1);
+  if (!itemSplit.items.length) { itemSplit.on = false; document.getElementById('items-toggle').checked = false; }
   renderItemSplit();
 }
 
@@ -1420,56 +1460,105 @@ function itemEaters(it, participants) {
   return eaters.length ? eaters : participants;
 }
 
+function eaterChipsHtml(it, i, participants) {
+  const eaters = itemEaters(it, participants);
+  return participants.map(m =>
+    `<button type="button" class="mini-chip${eaters.includes(m) ? ' on' : ''}" aria-pressed="${eaters.includes(m)}" data-i="${i}" data-name="${escAttr(m)}" onclick="toggleItemEater(this)">${escHtml(m)}</button>`).join('');
+}
+
 function renderItemSplit() {
-  document.getElementById('exp-items').hidden = !itemSplit;
-  const on = !!(itemSplit && itemSplit.on);
+  const on = itemSplit.on;
+  document.getElementById('exp-items').hidden = !on;
+  document.getElementById('expense-sheet').classList.toggle('wide', on);
   // แบ่งตามรายการ = ระบบคำนวณน้ำหนักให้ จึงซ่อนการตั้งน้ำหนักเอง
   document.getElementById('weight-row').hidden = on;
   if (on) {
     document.getElementById('weight-toggle').checked = false;
     document.getElementById('weight-section').style.display = 'none';
+    const participants = getSelectedParticipants();
+    document.getElementById('exp-items-list').innerHTML = itemSplit.items.map((it, i) => `<div class="item-card" data-i="${i}">
+      <div class="item-fields">
+        <input type="text" class="item-name" value="${escHtml(it.name)}" placeholder="รายการที่ ${i + 1}" maxlength="40" autocomplete="off" enterkeyhint="next" aria-label="ชื่อรายการที่ ${i + 1}">
+        <input type="number" class="item-price" value="${it.price || ''}" placeholder="ราคา" min="0" step="0.01" inputmode="decimal" enterkeyhint="next" aria-label="ราคารายการที่ ${i + 1}">
+        <button type="button" class="icon-btn danger" onclick="removeItem(${i})" aria-label="ลบรายการที่ ${i + 1}">🗑</button>
+      </div>
+      <div class="item-eaters" role="group" aria-label="ใครกินรายการที่ ${i + 1}">${eaterChipsHtml(it, i, participants)}</div>
+    </div>`).join('');
   }
-  const list = document.getElementById('exp-items-list');
-  if (!on) {
-    list.innerHTML = itemSplit ? `<div class="pp-hint">AI อ่านได้ ${itemSplit.items.length} รายการ เปิดสวิตช์เพื่อเลือกว่าใครกินอะไร</div>` : '';
-    updateSplitPreview();
-    return;
-  }
-  const participants = getSelectedParticipants();
-  list.innerHTML = itemSplit.items.map((it, i) => {
-    const eaters = itemEaters(it, participants);
-    return `<div class="item-row">
-      <div class="item-head"><span>${escHtml(it.name)}${it.qty > 1 ? ' ×' + it.qty : ''}</span><b>฿${it.price.toLocaleString('th-TH', { maximumFractionDigits: 2 })}</b></div>
-      <div class="item-eaters">${participants.map(m =>
-        `<button type="button" class="mini-chip${eaters.includes(m) ? ' on' : ''}" aria-pressed="${eaters.includes(m)}" data-i="${i}" data-name="${escAttr(m)}" onclick="toggleItemEater(this)">${escHtml(m)}</button>`).join('')}</div>
-    </div>`;
-  }).join('');
+  updateItemsSum();
   updateSplitPreview();
 }
 
 function toggleItemEater(el) {
-  const it = itemSplit.items[+el.dataset.i];
+  const i = +el.dataset.i, it = itemSplit.items[i];
   const participants = getSelectedParticipants();
   const current = itemEaters(it, participants);
   const name = el.dataset.name;
   const next = current.includes(name) ? current.filter(m => m !== name) : [...current, name];
   if (!next.length) { toast('แต่ละรายการต้องมีคนกินอย่างน้อย 1 คน'); return; }
   it.eaters = next.length === participants.length ? [] : next;
-  renderItemSplit();
+  // วาดใหม่เฉพาะชิปของรายการนี้ โฟกัสจะได้อยู่ที่เดิม (ใช้คีย์บอร์ดต่อได้)
+  const box = el.closest('.item-eaters');
+  box.innerHTML = eaterChipsHtml(it, i, participants);
+  [...box.querySelectorAll('.mini-chip')].find(b => b.dataset.name === name)?.focus();
+  updateSplitPreview();
 }
 
-// ยอดรวมทั้งบิลกระจายเป็นยอดต่อคน → participants/weights แบบเดียวกับการตั้งน้ำหนักเอง
+function itemsTotal() { return itemSplit.items.reduce((t, it) => t + (it.price > 0 ? it.price : 0), 0); }
+
+// ยอดบิล: พิมพ์เองได้ (รวม VAT/ค่าบริการแล้ว) — โหมดแบ่งตามรายการถ้าเว้นว่าง = ใช้ผลรวมของรายการ
+function billTotal() {
+  const typed = parseFloat(document.getElementById('exp-amount').value);
+  return typed > 0 ? typed : itemSplit.on ? itemsTotal() : NaN;
+}
+
+function updateItemsSum() {
+  const amountEl = document.getElementById('exp-amount');
+  const sum = itemsTotal();
+  amountEl.placeholder = itemSplit.on && sum > 0 ? `${fmt2(sum)} (ผลรวมรายการ)` : '0';
+  if (!itemSplit.on) return;
+  const typed = parseFloat(amountEl.value);
+  const count = itemSplit.items.filter(it => it.price > 0).length;
+  let html = `รวม ${count} รายการ <b>฿${fmt2(sum)}</b>`;
+  if (!(typed > 0)) {
+    html += ' · ไม่ใส่ราคารวม = ใช้ยอดนี้';
+  } else if (Math.abs(typed - sum) >= 0.01) {
+    const diff = Math.round((typed - sum) * 100) / 100;
+    html += ` · ยอดบิล ฿${fmt2(typed)} → ${diff > 0 ? 'ค่าบริการ/VAT +' : 'ส่วนลด −'}฿${fmt2(Math.abs(diff))} เฉลี่ยตามสัดส่วนที่แต่ละคนกิน`;
+  }
+  document.getElementById('exp-items-sum').innerHTML = html;
+}
+
+// ยอดทั้งบิลกระจายเป็นยอดต่อคน → participants/weights แบบเดียวกับการตั้งน้ำหนักเอง
 function itemSplitExpense(amount) {
   const participants = getSelectedParticipants();
-  const r = ItemSplit.split(itemSplit.items.map(it => ({ price: it.price, eaters: itemEaters(it, participants) })), amount, participants);
+  const items = itemSplit.items
+    .map((it, i) => ({ name: it.name.trim() || `รายการที่ ${i + 1}`, price: it.price, eaters: itemEaters(it, participants) }))
+    .filter(it => it.price > 0);
+  const r = ItemSplit.split(items, amount, participants);
   const people = participants.filter(m => r.shares[m] > 0);
-  return {
-    r,
-    participants: people,
-    weights: Object.fromEntries(people.map(m => [m, r.shares[m]])),
-    items: itemSplit.items.map(it => ({ name: it.name, qty: it.qty, price: it.price, eaters: itemEaters(it, participants) })),
-  };
+  return { r, items, participants: people, weights: Object.fromEntries(people.map(m => [m, r.shares[m]])) };
 }
+
+const itemsListEl = document.getElementById('exp-items-list');
+itemsListEl.addEventListener('input', e => {
+  const card = e.target.closest('.item-card');
+  if (!card) return;
+  const it = itemSplit.items[+card.dataset.i];
+  if (e.target.classList.contains('item-name')) { it.name = e.target.value; return; }
+  it.price = parseFloat(e.target.value) || 0;
+  updateItemsSum();
+  updateSplitPreview();
+});
+// Enter: ชื่อ → ราคา → รายการถัดไป (รายการสุดท้ายเพิ่มแถวใหม่ให้)
+itemsListEl.addEventListener('keydown', e => {
+  const card = e.target.closest('.item-card');
+  if (e.key !== 'Enter' || !card || e.target.tagName !== 'INPUT') return;
+  e.preventDefault();
+  if (e.target.classList.contains('item-name')) { card.querySelector('.item-price').focus(); return; }
+  const next = card.nextElementSibling;
+  if (next) next.querySelector('.item-name').focus(); else addItem();
+});
 function toggleParticipant(el) { setParticipant(el, !el.classList.contains('selected')); onParticipantsChanged(); }
 function toggleAllParticipants() {
   const els = participantEls();
@@ -1489,19 +1578,21 @@ function getWeightsFromForm() {
 // พรีวิวสดว่าหารแล้วแต่ละคนจ่ายเท่าไหร่ — ใช้ calcPerPerson ตัวเดียวกับหน้าสรุป ตัวเลขจึงตรงกันเสมอ
 function updateSplitPreview() {
   const el = document.getElementById('exp-preview');
-  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const amount = billTotal();
   const participants = getSelectedParticipants();
   if (!(amount > 0) || !participants.length) {
     el.className = 'split-preview empty-hint';
-    el.textContent = !participants.length ? 'เลือกคนร่วมหารอย่างน้อย 1 คน' : 'ใส่ราคา แล้วจะเห็นว่าแต่ละคนต้องจ่ายเท่าไหร่';
+    el.textContent = !participants.length ? 'เลือกคนร่วมหารอย่างน้อย 1 คน'
+      : itemSplit.on ? 'ใส่ราคาของแต่ละรายการ แล้วจะเห็นว่าแต่ละคนต้องจ่ายเท่าไหร่'
+      : 'ใส่ราคา แล้วจะเห็นว่าแต่ละคนต้องจ่ายเท่าไหร่';
     return;
   }
   el.className = 'split-preview';
-  if (itemSplit && itemSplit.on) {
+  if (itemSplit.on) {
     const x = itemSplitExpense(amount);
     const shares = calcPerPerson({ amount, participants: x.participants, weights: x.weights });
-    el.innerHTML = `แบ่งตามรายการ · ค่าบริการ/VAT/ส่วนลด ${x.r.extras < 0 ? '−' : '+'}฿${fmt(Math.abs(x.r.extras))} กระจายตามสัดส่วน`
-      + (x.r.mismatch ? `<br><span style="color:var(--red)">⚠️ ราคารายการรวม ฿${fmt(x.r.itemsSum)} ต่างจากยอดบิลมาก ตรวจรายการอีกครั้ง</span>` : '')
+    el.innerHTML = `แบ่งตามรายการ · ยอดบิล <b>฿${fmt2(amount)}</b>`
+      + (x.r.mismatch ? `<br><span style="color:var(--red)">⚠️ ราคารายการรวม ฿${fmt2(x.r.itemsSum)} ต่างจากยอดบิลมาก ใส่รายการครบหรือยัง?</span>` : '')
       + `<div class="split-pills">${x.participants.map(m => `<span class="share-pill">${escHtml(m)} <b>฿${fmt(shares[m])}</b></span>`).join('')}</div>`;
     return;
   }
@@ -1520,7 +1611,7 @@ function updateWeightInputs() {
   renderWeightInputs(selected, existing);
 }
 document.getElementById('exp-weights').addEventListener('input', updateSplitPreview);
-document.getElementById('exp-amount').addEventListener('input', e => { e.target.classList.remove('invalid'); updateSplitPreview(); });
+document.getElementById('exp-amount').addEventListener('input', e => { e.target.classList.remove('invalid'); updateItemsSum(); updateSplitPreview(); });
 document.getElementById('exp-name').addEventListener('input', e => e.target.classList.remove('invalid'));
 // Enter ที่ชื่อ → ไปช่องราคา, Enter ที่ราคา → บันทึก
 document.getElementById('exp-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('exp-amount').focus(); } });
@@ -1533,50 +1624,169 @@ function renderWeightInputs(members, existing = {}) {
 }
 function saveExpense() {
   const name = document.getElementById('exp-name').value.trim();
-  const amount = parseFloat(document.getElementById('exp-amount').value);
+  const amount = Math.round(billTotal() * 100) / 100;
   const payer = document.getElementById('exp-payer').value;
   const participants = getSelectedParticipants();
-  const invalid = (id, msg) => { const f = document.getElementById(id); f.classList.add('invalid'); f.focus(); toast(msg); };
-  if (!name) { invalid('exp-name', 'ระบุชื่อรายการด้วย'); return; }
-  if (!amount || amount <= 0) { invalid('exp-amount', 'ระบุราคาด้วย'); return; }
+  const invalid = (el, msg) => { el.classList.add('invalid'); el.focus(); toast(msg); };
+  if (!name) { invalid(document.getElementById('exp-name'), 'ระบุชื่อรายการด้วย'); return; }
+  if (itemSplit.on) {
+    const prices = [...document.querySelectorAll('#exp-items-list .item-price')];
+    const noPrice = itemSplit.items.findIndex(it => it.name.trim() && !(it.price > 0));
+    if (noPrice >= 0) { invalid(prices[noPrice], `ใส่ราคาของ "${itemSplit.items[noPrice].name.trim()}" ด้วย`); return; }
+    if (!(itemsTotal() > 0)) { invalid(prices[0], 'ใส่ราคาอย่างน้อย 1 รายการ'); return; }
+  }
+  if (!(amount > 0)) { invalid(document.getElementById('exp-amount'), 'ระบุราคาด้วย'); return; }
   if (!participants.length) { toast('เลือกคนร่วมหารอย่างน้อย 1 คน'); return; }
   let exp = { name, amount, payer, participants, weights: getWeightsFromForm() };
-  if (itemSplit && itemSplit.on) {
+  if (itemSplit.on) {
     const x = itemSplitExpense(amount);
     exp = { ...exp, participants: x.participants, weights: x.weights, items: x.items };
   }
-  if (editingExpenseId) {
-    const idx = state.expenses.findIndex(e => e.id === editingExpenseId);
-    state.expenses[idx] = { id: editingExpenseId, ...exp };
-  } else {
-    state.expenses.push({ id: Date.now().toString(), ...exp });
-  }
-  saveState(); renderExpenses(); closeExpenseModal(); toast('บันทึกแล้ว ✓');
+  const id = editingExpenseId || Date.now().toString();
+  const idx = state.expenses.findIndex(e => e.id === id);
+  if (idx >= 0) state.expenses[idx] = { id, ...exp }; else state.expenses.push({ id, ...exp });
+  saveState();
+  if (formPhoto.changed) setBillPhoto(id, formPhoto.data);
+  renderExpenses(); closeExpenseModal(); toast('บันทึกแล้ว ✓');
 }
 function deleteExpense(id) {
   const idx = state.expenses.findIndex(e => e.id === id);
   if (idx < 0) return;
   const [exp] = state.expenses.splice(idx, 1);
-  saveState(); renderExpenses();
+  const photo = state.billPhotos[id];
+  saveState();
+  if (photo) setBillPhoto(id, null);
+  renderExpenses();
   toast(`ลบ "${exp.name}" แล้ว`, { action: 'เลิกทำ', onAction: () => {
     if (state.expenses.some(e => e.id === exp.id)) return;
     state.expenses.splice(Math.min(idx, state.expenses.length), 0, exp);
-    saveState(); renderExpenses(); toast('กู้คืนรายการแล้ว');
+    saveState();
+    if (photo) setBillPhoto(exp.id, photo);
+    renderExpenses(); toast('กู้คืนรายการแล้ว');
   } });
+}
+
+// ─── รายละเอียดรายการ: ใครกินอะไร + รูปบิล ───────────────────────────────────
+let detailExpenseId = null;
+
+function openExpenseDetail(id) {
+  detailExpenseId = id;
+  renderExpenseDetail();
+  if (detailExpenseId) document.getElementById('detail-modal').classList.add('open');
+}
+function closeExpenseDetail() {
+  document.getElementById('detail-modal').classList.remove('open');
+  detailExpenseId = null;
+}
+function editFromDetail() { const id = detailExpenseId; closeExpenseDetail(); openExpenseModal(id); }
+function deleteFromDetail() { const id = detailExpenseId; closeExpenseDetail(); deleteExpense(id); }
+function openBillPhoto(id) { openPhotoViewer(billPhotoOf(id)); }
+
+// มือถือ: แตะแถวที่ปัดเปิดอยู่ = ปิดแถว, แตะแถวปกติ = เปิดรายละเอียด
+function openExpenseFromList(btn, id) {
+  const wrap = btn.closest('.swipe-wrap');
+  if (wrap && wrap.classList.contains('open')) { closeSwipedRows(null); return; }
+  openExpenseDetail(id);
+}
+
+function renderExpenseDetail() {
+  const exp = state.expenses.find(e => e.id === detailExpenseId);
+  if (!exp) { closeExpenseDetail(); return; }
+  const photo = billPhotoOf(exp.id);
+  const items = exp.items || [];
+  const shares = calcPerPerson(exp);
+  const mode = items.length ? `🧾 แบ่งตามรายการ ${items.length} รายการ` : exp.weights ? '⚖️ หารตามน้ำหนัก' : `หารเท่ากัน ${exp.participants.length} คน`;
+  const people = exp.participants.map(m => {
+    const ate = items.filter(it => (it.eaters || []).includes(m))
+      .map(it => escHtml(it.name) + (it.eaters.length > 1 ? `<span class="frac"> ÷${it.eaters.length}</span>` : '')).join(', ');
+    return `<div class="person-share">
+      <div class="ps-main"><div class="ps-name">${escHtml(m)}</div>${ate ? `<div class="ps-items">${ate}</div>` : ''}</div>
+      <div class="ps-amt">฿${fmt(shares[m])}</div>
+    </div>`;
+  }).join('');
+  let itemsHtml = '';
+  if (items.length) {
+    const sum = items.reduce((t, it) => t + it.price, 0);
+    const extras = Math.round((exp.amount - sum) * 100) / 100;
+    itemsHtml = `<div class="pay-sec-label">🧾 รายการในบิล</div>`
+      + items.map(it => `<div class="d-item">
+          <div class="d-item-top"><span>${escHtml(it.name)}</span><b>฿${fmt2(it.price)}</b></div>
+          <div class="d-item-eaters">${(it.eaters || []).map(n => `<span class="mini-chip on">${escHtml(n)}</span>`).join('')}</div>
+        </div>`).join('')
+      + `<div class="d-total"><span>รวมรายการ</span><span>฿${fmt2(sum)}</span></div>`
+      + (extras ? `<div class="d-total"><span>${extras > 0 ? 'ค่าบริการ / VAT' : 'ส่วนลด'}</span><span>${extras > 0 ? '+' : '−'}฿${fmt2(Math.abs(extras))}</span></div>` : '')
+      + `<div class="d-total grand"><span>ยอดบิล</span><span>฿${fmt2(exp.amount)}</span></div>`;
+  }
+  // PC: มีรูป → รูปซ้าย รายละเอียดขวา / มือถือ: เรียงลงมา
+  document.getElementById('detail-sheet').classList.toggle('wide', !!photo);
+  document.getElementById('detail-body').innerHTML = `
+    <div class="modal-title" id="detail-title">${escHtml(exp.name)}</div>
+    <div class="detail-amount">฿${fmt2(exp.amount)}</div>
+    <div class="modal-sub">💳 ${escHtml(exp.payer)} ออกก่อน · ${mode}</div>
+    <div class="modal-cols">
+      ${photo ? `<div class="modal-col-main">
+        <button type="button" class="detail-photo" onclick="openBillPhoto(${jsArg(exp.id)})" aria-label="ดูรูปบิลเต็มจอ"><img src="${photo}" alt="รูปบิล ${escHtml(exp.name)}"></button>
+        <div class="pp-hint" style="text-align:center;margin:0 0 10px">แตะรูปเพื่อดูเต็มจอ / ซูม</div>
+      </div>` : ''}
+      <div class="modal-col-side"${photo ? '' : ' style="margin-top:0"'}>
+        <div class="pay-sec-label">👥 แต่ละคนจ่าย</div>
+        <div class="person-shares">${people}</div>
+        ${itemsHtml}
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="editFromDetail()" style="flex:1">✏️ แก้ไข</button>
+      <button class="btn btn-ghost" onclick="deleteFromDetail()" style="flex:1;color:var(--red);border-color:rgba(248,113,113,.4)">🗑 ลบ</button>
+      <button class="btn btn-primary" onclick="closeExpenseDetail()" style="flex:1">ปิด</button>
+    </div>`;
+}
+
+// ─── ดูรูปเต็มจอ: แตะรูปสลับ "พอดีจอ" ↔ "ขนาดจริง" (เลื่อนอ่านตัวหนังสือในบิลได้) ───
+function openPhotoViewer(src) {
+  if (!safeImg(src)) return;
+  const v = document.getElementById('photo-viewer');
+  document.getElementById('photo-viewer-img').src = src;
+  v.classList.remove('zoom');
+  v.classList.add('open');
+  v.querySelector('.pv-close').focus();
+}
+function closePhotoViewer() {
+  document.getElementById('photo-viewer').classList.remove('open', 'zoom');
+  document.getElementById('photo-viewer-img').removeAttribute('src');
+}
+function onPhotoViewerClick(e) {
+  const v = e.currentTarget, img = document.getElementById('photo-viewer-img');
+  if (e.target !== img) { if (e.target === v) closePhotoViewer(); return; }
+  if (v.classList.contains('zoom')) { v.classList.remove('zoom'); return; }
+  // ซูมเข้าตรงจุดที่แตะ
+  const r = img.getBoundingClientRect();
+  const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+  v.classList.add('zoom');
+  v.scrollLeft = fx * img.offsetWidth - v.clientWidth / 2;
+  v.scrollTop = fy * img.offsetHeight - v.clientHeight / 2;
+}
+
+function expenseTagsHtml(exp) {
+  const tags = [];
+  if (exp.items && exp.items.length) tags.push(`🧾 ${exp.items.length} รายการ`);
+  else if (exp.weights) tags.push('⚖️ ตามน้ำหนัก');
+  if (billPhotoOf(exp.id)) tags.push('📷 รูปบิล');
+  return tags.length ? `<span class="tags">${tags.map(t => `<span class="tag">${t}</span>`).join('')}</span>` : '';
 }
 function renderExpenses() {
   const el = document.getElementById('expense-list');
+  if (detailExpenseId) renderExpenseDetail();
   if (!state.expenses.length) {
     el.innerHTML = `<div class="empty"><span class="icon">🧾</span>ยังไม่มีรายการค่าใช้จ่าย<br>${isMobileView() ? 'กดปุ่ม ＋ มุมขวาล่างเพื่อเพิ่ม' : 'กดปุ่มด้านบนเพื่อเพิ่ม'}</div>`;
     return;
   }
   const mobile = isMobileView();
   el.innerHTML = state.expenses.map(exp => {
-    const info = `<div class="expense-info">
-        <div class="expense-name">${escHtml(exp.name)}</div>
-        <div class="expense-meta">💳 ${escHtml(exp.payer)} • 👥 ${exp.participants.map(escHtml).join(', ')}</div>
-        ${exp.weights ? `<div class="expense-meta" style="color:var(--accent2)">${exp.items ? '🧾 แบ่งตามรายการในบิล' : '⚖️ หารตามน้ำหนัก'}</div>` : ''}
-      </div>`;
+    const info = `<button type="button" class="expense-open expense-info" onclick="openExpenseFromList(this, ${jsArg(exp.id)})">
+        <span class="expense-name">${escHtml(exp.name)}</span>
+        <span class="expense-meta">💳 ${escHtml(exp.payer)} • 👥 ${exp.participants.map(escHtml).join(', ')}</span>
+        ${expenseTagsHtml(exp)}
+      </button>`;
     if (mobile) {
       return `<div class="swipe-wrap">
         <div class="swipe-actions">
@@ -1599,7 +1809,7 @@ function renderExpenses() {
         </div>
       </div>
     </div>`;
-  }).join('') + (mobile ? `<div class="swipe-hint">← ปัดรายการไปทางซ้ายเพื่อแก้ไข / ลบ</div>` : '');
+  }).join('') + (mobile ? `<div class="swipe-hint">แตะรายการเพื่อดูว่าใครกินอะไร · ← ปัดซ้ายเพื่อแก้ไข / ลบ</div>` : '');
 }
 
 // ─── Calculation ──────────────────────────────────────────────────────────────
@@ -1668,16 +1878,17 @@ function tripNameHtml() {
 function perExpenseHtml() {
   return `<div class="grid-2">` + state.expenses.map(exp => {
     const shares = calcPerPerson(exp);
-    return `<div class="res-item">
-      <div class="res-head">
-        <div class="res-name">${escHtml(exp.name)}</div>
-        <div class="res-amount">฿${fmt(exp.amount)}</div>
-      </div>
-      <div class="res-payer">💳 ${escHtml(exp.payer)} ออกก่อน${exp.weights ? (exp.items ? ' • 🧾 แบ่งตามรายการ' : ' • ⚖️ หารตามน้ำหนัก') : ''}</div>
-      <div class="res-shares">
+    return `<button type="button" class="res-item res-open" onclick="openExpenseDetail(${jsArg(exp.id)})">
+      <span class="res-head">
+        <span class="res-name">${escHtml(exp.name)}</span>
+        <span class="res-amount">฿${fmt(exp.amount)}</span>
+      </span>
+      <span class="res-payer">💳 ${escHtml(exp.payer)} ออกก่อน</span>
+      ${expenseTagsHtml(exp)}
+      <span class="res-shares">
         ${exp.participants.map(m => `<span class="share-pill">${escHtml(m)} <b>฿${fmt(shares[m])}</b></span>`).join('')}
-      </div>
-    </div>`;
+      </span>
+    </button>`;
   }).join('') + `</div>`;
 }
 
@@ -1718,7 +1929,7 @@ function transfersHtml(sorted) {
           <span style="color:var(--red)">${escHtml(t.from)}</span>
           <span class="arrow">→</span>
           <span style="color:var(--green)">${escHtml(t.to)}</span>
-          ${hasSlip ? '<span title="มีสลิป" style="margin-left:6px">📎</span>' : ''}${state.slipChecks && state.slipChecks[key] ? (state.slipChecks[key].ok ? '<span title="AI ตรวจสลิปแล้ว" style="margin-left:4px">✅</span>' : '<span title="สลิปมีจุดต้องตรวจ" style="margin-left:4px">⚠️</span>') : ''}
+          ${hasSlip ? '<span title="มีสลิป" style="margin-left:6px">📎</span>' : ''}
         </div>
         <div class="transfer-amount">฿${fmt(t.amount)}</div>
       </div>
@@ -1838,13 +2049,13 @@ function renderPayModal() {
     ? `<div class="pay-sec-label">📱 สแกนจ่าย ${escHtml(p.to)} — ใส่ยอด ฿${fmt(p.amount)} ใน QR แล้ว</div>${promptPayQrHtml(pp, p.amount, `PromptPay ${p.to} ${p.amount} บาท`)}
        <div class="pp-meta">พร้อมเพย์ <b>${escHtml(PromptPay.mask(pp))}</b><br>ตรวจชื่อผู้รับในแอปธนาคารก่อนกดยืนยันทุกครั้ง</div>`
     : qr
-      ? `<div class="pay-sec-label">📱 สแกน QR ของ ${escHtml(p.to)} แล้วใส่ยอด ฿${fmt(p.amount)} เอง</div><div class="qr-img-wrap"><img src="${qr}" alt="QR ${escHtml(p.to)}"></div>`
+      ? `<div class="pay-sec-label">📱 สแกน QR ของ ${escHtml(p.to)} แล้วใส่ยอด ฿${fmt(p.amount)} เอง</div><div class="qr-img-wrap"><img src="${safeImg(qr)}" alt="QR ${escHtml(p.to)}"></div>`
       : `<div class="qr-empty">📱<br><br>${escHtml(p.to)} ยังไม่ได้ใส่พร้อมเพย์<br><span style="font-size:12px">บอกให้เจ้าตัวใส่เบอร์พร้อมเพย์ในแท็บสมาชิก</span></div>`;
 
   // สลิป
   const slip = state.slips && state.slips[p.key];
   document.getElementById('pay-slip').innerHTML = slip
-    ? `<div class="pay-sec-label">📎 สลิปการโอน</div><div class="slip-thumb"><img src="${slip}" alt="สลิป"></div>${slipCheckHtml(p.key)}`
+    ? `<div class="pay-sec-label">📎 สลิปการโอน</div><div class="slip-thumb"><img src="${safeImg(slip)}" alt="สลิป"></div>`
     : '';
 
   // ปุ่ม
@@ -1866,81 +2077,14 @@ async function handleSlipUpload(event) {
     const compressed = await compressImage(file);
     if (!state.slips) state.slips = {};
     state.slips[pay.key] = compressed;
-    delete state.slipChecks[pay.key];
-    const canCheck = !!SCAN_API_URL && Date.now() >= scanBlockedUntil;
-    if (!canCheck) state.settled[pay.key] = true; // ไม่มี AI ให้ตรวจ → แบบเดิม: แนบสลิป = โอนแล้ว
+    state.settled[pay.key] = true; // แนบสลิป = โอนแล้ว
     saveState();
     renderPayModal();
     renderResults();
-    if (canCheck) await checkSlip(file, pay); else toast('แนบสลิปแล้ว ✓');
+    toast('แนบสลิปแล้ว ✓');
   } catch (e) {
     toast('แนบสลิปไม่สำเร็จ');
   }
-}
-
-// ─── AI ตรวจสลิป: ยอดต้องตรง และเลขท้ายบัญชีผู้รับต้องตรงกับพร้อมเพย์ที่ลงไว้ ถึงจะติ๊ก "โอนแล้ว" ให้ ───
-let slipCheckingKey = null;
-
-async function checkSlip(file, pay) {
-  slipCheckingKey = pay.key;
-  renderPayModal();
-  try {
-    const dataUrl = await compressImage(file, 1600);
-    const res = await fetch(SCAN_API_URL + '/scan', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ image: dataUrl.split(',')[1], mimeType: 'image/jpeg' }),
-    });
-    const data = await res.json().catch(() => ({}));
-    if (data.usage) applyScanUsage(data.usage);
-    if (res.status === 429) blockScan(data.retryAfter || 60);
-    if (!res.ok || !data.result) {
-      // AI ใช้ไม่ได้ (โควตาหมด/ขัดข้อง) → กลับไปใช้แบบเดิม แต่บอกว่ายังไม่ได้ตรวจ
-      state.settled[pay.key] = true;
-      saveState();
-      toast(res.status === 429 ? 'แนบสลิปแล้ว (โควตา AI หมด ยังไม่ได้ตรวจ)' : 'แนบสลิปแล้ว (AI ตรวจไม่ได้ ตรวจเองอีกครั้ง)');
-      return;
-    }
-    const verdict = slipVerdict(data.result, pay);
-    state.slipChecks[pay.key] = verdict;
-    if (verdict.ok) state.settled[pay.key] = true;
-    saveState();
-    toast(verdict.ok ? '✅ AI ตรวจแล้ว ยอดตรง ติ๊กโอนแล้วให้' : '⚠️ ' + verdict.reason);
-  } catch (e) {
-    state.settled[pay.key] = true;
-    saveState();
-    toast('แนบสลิปแล้ว (AI ตรวจไม่ได้ ตรวจเองอีกครั้ง)');
-  } finally {
-    slipCheckingKey = null;
-    renderPayModal();
-    renderResults();
-  }
-}
-
-function slipVerdict(r, pay) {
-  const base = { at: Date.now(), amount: r.total || 0, to: r.merchant || '', account: r.toAccount || '', ref: r.reference || '' };
-  if (!r.ok) return { ...base, ok: false, reason: 'AI อ่านยอดในสลิปไม่ได้ ตรวจเองอีกครั้ง' };
-  if (r.kind !== 'transfer_slip') return { ...base, ok: false, reason: 'รูปนี้ไม่น่าใช่สลิปโอนเงิน' };
-  if (Math.abs(r.total - pay.amount) > 1) return { ...base, ok: false, reason: `ยอดในสลิป ฿${fmt(r.total)} ไม่ตรงกับยอดที่ต้องโอน ฿${fmt(pay.amount)}` };
-  // สลิปมักโชว์เลขท้ายของบัญชี/พร้อมเพย์ผู้รับ — ไม่ตรงกับที่ผู้รับลงไว้ = อาจโอนผิดคน
-  const pp = state.promptpay && state.promptpay[pay.to];
-  const tail = base.account.replace(/\D/g, '').slice(-4);
-  if (pp && tail.length >= 3 && !pp.endsWith(tail)) return { ...base, ok: false, reason: `เลขบัญชีผู้รับในสลิป (${base.account}) ไม่ตรงกับพร้อมเพย์ของ ${pay.to}` };
-  // สลิปใบเดียวเอามายืนยันหลายรายการไม่ได้
-  if (base.ref && Object.entries(state.slipChecks || {}).some(([k, v]) => k !== pay.key && v && v.ref === base.ref)) {
-    return { ...base, ok: false, reason: 'สลิปนี้เคยใช้ยืนยันรายการโอนอื่นแล้ว (เลขอ้างอิงซ้ำ)' };
-  }
-  return { ...base, ok: true };
-}
-
-function slipCheckHtml(key) {
-  if (slipCheckingKey === key) return '<div class="slip-check busy"><span class="spin"></span> AI กำลังตรวจสลิป…</div>';
-  const c = state.slipChecks && state.slipChecks[key];
-  if (!c) return '';
-  if (c.ok) {
-    return `<div class="slip-check ok">✅ AI ตรวจแล้ว: ยอด ฿${fmt(c.amount)} ตรง${c.to ? ` · ผู้รับ ${escHtml(c.to)}` : ''}${c.ref ? `<br><span style="font-size:12px;color:var(--muted)">Ref ${escHtml(c.ref)}</span>` : ''}</div>`;
-  }
-  return `<div class="slip-check bad">⚠️ ${escHtml(c.reason)}<br><span style="font-size:12px">ถ้าตรวจแล้วถูกต้อง กด "ทำเครื่องหมายว่าโอนแล้ว" เองได้</span></div>`;
 }
 
 function deleteSlip() {
@@ -1948,16 +2092,13 @@ function deleteSlip() {
   const key = currentPay.key;
   const prev = state.slips && state.slips[key];
   if (!prev) return;
-  const prevCheck = state.slipChecks && state.slipChecks[key];
   delete state.slips[key];
-  if (prevCheck) delete state.slipChecks[key];
   saveState();
   renderPayModal();
   renderResults();
   toast('ลบสลิปแล้ว', { action: 'เลิกทำ', onAction: () => {
     if (!state.slips) state.slips = {};
     state.slips[key] = prev;
-    if (prevCheck) state.slipChecks[key] = prevCheck;
     saveState(); renderResults();
     if (currentPay && currentPay.key === key) renderPayModal();
   } });
@@ -1974,7 +2115,7 @@ async function newSession() {
   });
   if (!ok) return;
   if (isSharedSession) leaveSession();
-  state = { members: [], expenses: [], qrcodes: {}, promptpay: {}, settled: {}, slips: {}, slipChecks: {}, tripName: '' };
+  state = normalizeState({});
   persistLocal(); renderAll(); toast('ล้างข้อมูลแล้ว');
 }
 // ส่งสรุปเข้า LINE: เปิดหน้าเลือกแชทของ LINE พร้อมข้อความ (ไม่ต้องมี bot / backend)
@@ -2020,6 +2161,9 @@ function buildSummaryText() {
 function isMobileView() { return window.matchMedia('(max-width: 767px)').matches; }
 function currentTab() { return document.querySelector('.nav-item.active')?.dataset.tab; }
 function fmt(n) { return Math.round(n).toLocaleString('th-TH'); }
+function fmt2(n) { return (+n).toLocaleString('th-TH', { maximumFractionDigits: 2 }); }
+// รูปจาก Firebase ใครในกลุ่มก็เขียนได้ — รับเฉพาะ data URL รูปภาพ กันการแทรก HTML ผ่าน src
+function safeImg(src) { return typeof src === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(src) ? src : ''; }
 function escHtml(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function escAttr(s) { return String(s).replace(/'/g,'&#39;').replace(/"/g,'&quot;'); }
 // ใช้แทน '${escAttr(x)}' ใน onclick — HTML parser แปลง &#39; กลับเป็น ' ก่อนรัน JS ทำให้ชื่อสมาชิกที่มี ' หลุดออกจาก string ได้ (XSS)
